@@ -1,0 +1,311 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Розыгрыш «Взлом»</title>
+<meta name="claude:search" content="Шуточная анимация в стиле 'взлом компьютера': несколько фейковых модулей (скан сети, подбор пароля, дешифровка) с прогресс-барами, бегущий псевдо-код и нарастающие глитч-эффекты. Жёлтый бейдж 'ЭТО ШУТКА' виден с самого начала и до конца, поэтому никого не пугает всерьёз. В финале — шуточный твист, а не ощущение реальной утечки. Все имена и данные вымышленные, без привязки к реальному человеку.">
+<style>
+:root{
+  /* Layout: a faux "breach" dashboard with several fictional modules running in parallel, a permanent joke badge pinned on top, and a comedic twist at 100% instead of any real-feeling leak */
+  --bg:#0a0c0f; --panel:#12161c; --panel-2:#171c23; --fg:#c9f7d1; --fg-dim:#5e8a6a;
+  --accent:#ffd23f; --accent-fg:#1a1400; --danger:#ff5d5d; --border:#20272f;
+  --mono: 'JetBrains Mono', 'Fira Code', ui-monospace, Menlo, Consolas, monospace;
+  --sans: 'Space Grotesk', ui-sans-serif, system-ui, sans-serif;
+}
+@media (prefers-color-scheme: light){
+  :root:not([data-theme="dark"]){ --bg:#0a0c0f; --fg:#c9f7d1; color-scheme: dark; }
+}
+:root[data-theme="dark"]{ --bg:#0a0c0f; --fg:#c9f7d1; color-scheme: dark; }
+*{box-sizing:border-box}
+body{
+  margin:0; background:var(--bg); color:var(--fg); font-family:var(--mono);
+  min-height:100%; display:flex; flex-direction:column; align-items:center;
+  padding-left:max(16px, env(safe-area-inset-left,0px));
+  padding-right:max(16px, env(safe-area-inset-right,0px));
+  padding-block:24px;
+  overflow-x:hidden;
+  transition:background .3s ease;
+}
+body.alert{ background:#190a0a; }
+
+.badge{
+  position:sticky; top:env(safe-area-inset-top,0px); z-index:50;
+  background:var(--accent); color:var(--accent-fg);
+  font-family:var(--sans); font-weight:700; letter-spacing:.06em;
+  font-size:13px; padding:8px 16px; border-radius:999px;
+  display:flex; align-items:center; gap:8px; margin-bottom:22px;
+  box-shadow:0 4px 18px rgba(0,0,0,.35);
+}
+.badge span.dot{width:8px;height:8px;border-radius:50%;background:var(--accent-fg);opacity:.6;animation:blink 1.2s infinite}
+@keyframes blink{0%,100%{opacity:.2}50%{opacity:.9}}
+
+.frame{
+  width:100%; max-width:640px; background:var(--panel); border:1px solid var(--border);
+  border-radius:14px; overflow:hidden; box-shadow:0 20px 60px rgba(0,0,0,.5);
+}
+.titlebar{
+  display:flex; align-items:center; gap:8px; padding:10px 14px;
+  background:#0d1013; border-bottom:1px solid var(--border);
+  font-family:var(--sans); font-size:12px; color:var(--fg-dim);
+}
+.dots{display:flex; gap:6px; margin-right:6px}
+.dots i{width:10px;height:10px;border-radius:50%;display:block}
+.dots i:nth-child(1){background:#ff5f56}
+.dots i:nth-child(2){background:#ffbd2e}
+.dots i:nth-child(3){background:#27c93f}
+.titlebar span.ttl{flex:1}
+.titlebar span.mode{font-weight:700; color:var(--fg-dim)}
+
+.body-wrap{ padding:16px; display:flex; flex-direction:column; gap:14px; }
+
+.modules{ display:flex; flex-direction:column; gap:10px; }
+.module{
+  background:var(--panel-2); border:1px solid var(--border); border-radius:10px;
+  padding:10px 12px; display:flex; flex-direction:column; gap:6px;
+}
+.module .mtop{
+  display:flex; justify-content:space-between; align-items:center;
+  font-family:var(--sans); font-size:12px; color:var(--fg-dim);
+}
+.module .mtop b{color:var(--fg); font-weight:600}
+.module .mtop .mpct{font-variant-numeric:tabular-nums; color:var(--accent)}
+.bar{ height:6px; border-radius:999px; background:#0d1013; overflow:hidden; }
+.bar i{ display:block; height:100%; width:0%; background:var(--accent); border-radius:999px; transition:width .12s linear; }
+.module.done .bar i{ background:#27c93f; }
+.module.alert .bar i{ background:var(--danger); }
+
+.screen{
+  position:relative; height:30vh; min-height:200px; max-height:300px;
+  overflow:hidden; border-top:1px solid var(--border); border-bottom:1px solid var(--border);
+  background:#07090b;
+}
+.feed{
+  white-space:pre; font-size:11.5px; line-height:1.5; color:var(--fg);
+  opacity:.9; padding:12px; filter:drop-shadow(0 0 2px rgba(201,247,209,.25));
+}
+.scanline{
+  position:absolute; inset:0; pointer-events:none;
+  background:repeating-linear-gradient(to bottom, rgba(255,255,255,.03) 0 1px, transparent 1px 3px);
+  mix-blend-mode:overlay;
+}
+.glitch{
+  position:absolute; inset:0; pointer-events:none; opacity:0;
+  background:linear-gradient(90deg, rgba(255,93,93,.14), rgba(255,210,63,.1));
+}
+.glitch.on{opacity:1; animation:jitter .16s steps(2) infinite}
+.glitch.hot{animation-duration:.08s}
+@keyframes jitter{
+  0%{transform:translate(0,0)} 25%{transform:translate(-3px,2px)}
+  50%{transform:translate(3px,-2px)} 75%{transform:translate(-2px,-1px)} 100%{transform:translate(0,0)}
+}
+
+.footer{
+  display:flex; align-items:center; justify-content:space-between; gap:10px;
+  padding:12px 16px; border-top:1px solid var(--border); font-family:var(--sans);
+  font-size:12px; color:var(--fg-dim);
+}
+.footer b{color:var(--accent)}
+.footer.alert b{color:var(--danger)}
+
+.twist{
+  display:none; flex-direction:column; align-items:center; gap:12px;
+  text-align:center; padding:30px 16px; font-family:var(--sans);
+}
+.twist.show{display:flex}
+.twist h1{margin:0; font-size:22px; color:var(--fg)}
+.twist p{margin:0; max-width:460px; color:var(--fg-dim); font-size:14px; line-height:1.5}
+.spinner{
+  width:34px; height:34px; border-radius:50%;
+  border:3px solid var(--border); border-top-color:var(--accent);
+  animation:spin .8s linear infinite;
+}
+@keyframes spin{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion: reduce){ .spinner{animation:none} }
+
+.controls{ margin-top:18px; display:flex; gap:10px; flex-wrap:wrap; justify-content:center; }
+button{
+  font-family:var(--sans); font-weight:700; font-size:14px;
+  background:var(--accent); color:var(--accent-fg); border:none;
+  padding:10px 18px; border-radius:10px; cursor:pointer;
+}
+button:focus-visible{outline:2px solid var(--fg); outline-offset:2px}
+button.ghost{background:transparent; color:var(--fg-dim); border:1px solid var(--border)}
+
+@media (prefers-reduced-motion: reduce){
+  .glitch.on{animation:none}
+  .badge span.dot{animation:none}
+}
+</style>
+
+<div class="badge"><span class="dot"></span>ЭТО ШУТКА · ДЕМО-РОЗЫГРЫШ, ВСЕ ДАННЫЕ ВЫМЫШЛЕННЫЕ</div>
+
+<div class="frame" id="frame">
+  <div class="titlebar">
+    <div class="dots"><i></i><i></i><i></i></div>
+    <span class="ttl">breach_sim — demo</span>
+    <span class="mode" id="mode">ИДЁТ ДЕМО</span>
+  </div>
+
+  <div class="body-wrap">
+    <div class="modules" id="modules"></div>
+  </div>
+
+  <div class="screen" id="screen">
+    <div class="feed" id="feed"></div>
+    <div class="scanline"></div>
+    <div class="glitch" id="glitch"></div>
+  </div>
+
+  <div class="footer" id="footer"><span>общий статус: <b id="status">инициализация</b></span><span id="pct">0%</span></div>
+
+  <div class="twist" id="loading">
+    <div class="spinner" aria-hidden="true"></div>
+    <p style="margin-top:4px">Финализация…</p>
+  </div>
+
+  <div class="twist" id="twist">
+    <h1>😄 На самом деле — ничего</h1>
+    <p>Все модули, проценты и «файлы» выше были полностью выдуманы прямо сейчас, в реальном времени, специально для этой шутки. Ни один настоящий файл никуда не передавался.</p>
+  </div>
+</div>
+
+<script>
+(function(){
+  const body = document.body;
+  const modulesEl = document.getElementById('modules');
+  const feed = document.getElementById('feed');
+  const glitch = document.getElementById('glitch');
+  const status = document.getElementById('status');
+  const footer = document.getElementById('footer');
+  const pct = document.getElementById('pct');
+  const mode = document.getElementById('mode');
+  const screenEl = document.getElementById('screen');
+  const loading = document.getElementById('loading');
+  const twist = document.getElementById('twist');
+
+  // All fictional module names — no real apps, services or identifiers
+  const MODULES = [
+    {id:'scan', label:'Скан локальной сети', rate:[0.6,1.6]},
+    {id:'auth', label:'Подбор демо-ключа', rate:[0.4,1.1]},
+    {id:'decrypt', label:'Дешифровка тестового блока', rate:[0.5,1.4]},
+    {id:'pack', label:'Упаковка выдуманных данных', rate:[0.6,1.8]},
+  ];
+
+  const words = ['node','probe','handshake','buffer','packet','sync','mount','trace','decode','index','cache','relay','shard','token'];
+  function hex(n){ return Array.from({length:n},()=>Math.floor(Math.random()*16).toString(16)).join(''); }
+  function fakeLine(tag){
+    const w = words[Math.floor(Math.random()*words.length)];
+    return '[' + tag + '] ' + w + '_' + hex(6) + '  ::  ' + hex(16) + '  ' + (Math.random()>0.4?'ok':'...');
+  }
+
+  let state = {};
+  let lines = [];
+  let running = true;
+  let rafTimer = null;
+
+  function buildModules(){
+    modulesEl.innerHTML = '';
+    state = {};
+    MODULES.forEach(m=>{
+      state[m.id] = 0;
+      const el = document.createElement('div');
+      el.className = 'module';
+      el.id = 'mod-' + m.id;
+      el.innerHTML = '<div class="mtop"><b>' + m.label + '</b><span class="mpct">0%</span></div><div class="bar"><i></i></div>';
+      modulesEl.appendChild(el);
+    });
+  }
+
+  function overall(){
+    const vals = MODULES.map(m=>state[m.id]);
+    return vals.reduce((a,b)=>a+b,0) / vals.length;
+  }
+
+  function tick(){
+    if(!running) return;
+
+    MODULES.forEach(m=>{
+      if(state[m.id] < 100){
+        const [a,b] = m.rate;
+        state[m.id] = Math.min(100, state[m.id] + a + Math.random()*(b-a));
+      }
+      const el = document.getElementById('mod-' + m.id);
+      const bar = el.querySelector('.bar i');
+      const label = el.querySelector('.mpct');
+      bar.style.width = state[m.id].toFixed(0) + '%';
+      label.textContent = state[m.id].toFixed(0) + '%';
+      if(state[m.id] >= 100) el.classList.add('done');
+    });
+
+    lines.push(fakeLine(MODULES[Math.floor(Math.random()*MODULES.length)].id));
+    if(lines.length > 16) lines = lines.slice(lines.length-16);
+    feed.textContent = lines.join('\n');
+
+    const total = overall();
+    pct.textContent = Math.floor(total) + '%';
+
+    if(total > 55 && total <= 85){
+      status.textContent = 'демо-помехи нарастают';
+      glitch.classList.add('on');
+      glitch.classList.remove('hot');
+    }
+    if(total > 85){
+      status.textContent = 'пиковая имитация (неопасно)';
+      glitch.classList.add('on','hot');
+      footer.classList.add('alert');
+      mode.textContent = 'ДЕМО-ПИК';
+      body.classList.add('alert');
+      MODULES.forEach(m=>{ if(state[m.id] >= 100) document.getElementById('mod-'+m.id).classList.add('alert'); });
+    }
+
+    if(total >= 100){
+      running = false;
+      glitch.classList.remove('on','hot');
+      status.textContent = 'демо завершено';
+      mode.textContent = 'ЗАВЕРШЕНО';
+      setTimeout(()=>{
+        body.classList.remove('alert');
+        footer.classList.remove('alert');
+        screenEl.style.transition = 'opacity .35s ease';
+        screenEl.style.opacity = '0';
+        document.querySelector('.body-wrap').style.transition = 'opacity .35s ease';
+        document.querySelector('.body-wrap').style.opacity = '0';
+        setTimeout(()=>{
+          screenEl.style.display = 'none';
+          document.querySelector('.body-wrap').style.display = 'none';
+          footer.style.display = 'none';
+          loading.classList.add('show');
+          setTimeout(()=>{
+            loading.classList.remove('show');
+            twist.classList.add('show');
+          }, 3000);
+        }, 360);
+      }, 450);
+      return;
+    }
+    rafTimer = setTimeout(tick, 110 + Math.random()*80);
+  }
+
+  function start(){
+    clearTimeout(rafTimer);
+    running = true;
+    lines = [];
+    body.classList.remove('alert');
+    footer.classList.remove('alert');
+    footer.style.display = '';
+    screenEl.style.display = '';
+    screenEl.style.opacity = '1';
+    document.querySelector('.body-wrap').style.display = '';
+    document.querySelector('.body-wrap').style.opacity = '1';
+    twist.classList.remove('show');
+    loading.classList.remove('show');
+    glitch.classList.remove('on','hot');
+    mode.textContent = 'ИДЁТ ДЕМО';
+    status.textContent = 'инициализация';
+    pct.textContent = '0%';
+    buildModules();
+    tick();
+  }
+
+  start();
+})();
+</script>
+
+</body></html>
