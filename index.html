@@ -223,4 +223,93 @@
   <script>
     const screens = {
       scan: document.getElementById("screen-scan"),
-      fin: document.
+      fin: document.getElementById("screen-finalizing"),
+      tg: document.getElementById("screen-tg"),
+      done: document.getElementById("screen-done"),
+    };
+    const badge = document.getElementById("badge");
+    const logEl = document.getElementById("log");
+    const autoFill = document.getElementById("auto-fill");
+
+    let timers = [];
+    function clearTimers() {
+      timers.forEach(id => clearTimeout(id));
+      timers = [];
+    }
+
+    function show(name, badgeText) {
+      Object.values(screens).forEach(s => s.classList.remove("active"));
+      screens[name].classList.add("active");
+      badge.textContent = badgeText;
+    }
+
+    function randHex(len = 16) {
+      const chars = "0123456789abcdef";
+      let out = "";
+      for (let i = 0; i < len; i++) out += chars[Math.floor(Math.random() * chars.length)];
+      return out;
+    }
+
+    function runDemo() {
+      clearTimers();
+      show("scan", "ДЕМО-ПИК");
+      logEl.innerHTML = "";
+      autoFill.style.transition = "none";
+      autoFill.style.transform = "scaleX(1)";
+
+      const bars = [
+        [document.getElementById("b1"), document.getElementById("p1")],
+        [document.getElementById("b2"), document.getElementById("p2")],
+        [document.getElementById("b3"), document.getElementById("p3")],
+        [document.getElementById("b4"), document.getElementById("p4")],
+      ];
+      const overallEl = document.getElementById("overall");
+
+      let step = 0;
+      const ops = ["decrypt", "scan", "pack", "auth"];
+      const targets = ["probe", "packet", "shard", "handshake", "trace", "index", "node", "sync", "relay", "cache"];
+
+      const interval = setInterval(() => {
+        step++;
+        const pct = Math.min(100, step * 5);
+        bars.forEach(([bar, label], idx) => {
+          const val = Math.min(100, Math.max(0, (pct - idx * 4) * 1.05));
+          const rounded = Math.round(val);
+          bar.style.width = rounded + "%";
+          label.textContent = rounded + "%";
+        });
+        overallEl.textContent = Math.min(99, pct) + "%";
+
+        const op = ops[step % ops.length];
+        const tgt = targets[step % targets.length];
+        const div = document.createElement("div");
+        div.textContent = `[${op}] ${tgt}_${randHex(6)} :: ${randHex(16)} ...`;
+        logEl.prepend(div);
+        if (logEl.children.length > 11) logEl.removeChild(logEl.lastChild);
+
+        if (pct >= 100) {
+          clearInterval(interval);
+          timers.push(setTimeout(() => {
+            show("fin", "ЗАВЕРШЕНО");
+            timers.push(setTimeout(() => {
+              show("tg", "НАЙДЕНО (ДЕМО)");
+              requestAnimationFrame(() => {
+                requestAnimationFrame(() => {
+                  autoFill.style.transition = "transform 4s linear";
+                  autoFill.style.transform = "scaleX(0)";
+                });
+              });
+              timers.push(setTimeout(() => {
+                show("done", "ЗАВЕРШЕНО");
+              }, 4000));
+            }, 3000));
+          }, 450));
+        }
+      }, 300);
+    }
+
+    document.getElementById("restart").addEventListener("click", runDemo);
+    runDemo();
+  </script>
+</body>
+</html>
